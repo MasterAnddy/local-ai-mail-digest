@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h2>{{ t("rules.title") }}</h2>
+  <form method="post" action="/rules/add" class="grid">
+    <div>
+      <label>{{ t("rules.rule_type") }}</label>
+      <select name="list_name">
+        <option value="vip_senders">{{ t("rules.type_vip_senders") }}</option>
+        <option value="vip_domains">{{ t("rules.type_vip_domains") }}</option>
+        <option value="whitelist_senders">{{ t("rules.type_whitelist_senders") }}</option>
+        <option value="whitelist_domains">{{ t("rules.type_whitelist_domains") }}</option>
+        <option value="blacklist_senders">{{ t("rules.type_blacklist_senders") }}</option>
+        <option value="blacklist_domains">{{ t("rules.type_blacklist_domains") }}</option>
+      </select>
+    </div>
+    <div>
+      <label>{{ t("rules.scope") }}</label>
+      <select name="scope">
+        <option value="global">{{ t("rules.scope_global") }}</option>
+        <option value="account">{{ t("rules.scope_account") }}</option>
+      </select>
+    </div>
+    <div>
+      <label>{{ t("rules.account") }}</label>
+      <select name="account_name">
+        <option value="">{{ t("common.none") }}</option>
+        {% for item in accounts %}
+        <option value="{{ item.name }}">{{ item.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>{{ t("rules.value") }}</label>
+      <input type="text" name="value" placeholder="{{ t('rules.value_placeholder') }}" />
+    </div>
+    <div style="align-self:end;">
+      <button type="submit">{{ t("rules.submit") }}</button>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <h3>{{ t("rules.base_rules_title") }}</h3>
+  <pre>{{ base_rules | tojson(indent=2) }}</pre>
+</div>
+
+<div class="panel">
+  <h3>{{ t("rules.generated_rules_title") }}</h3>
+  <pre>{{ generated_rules | tojson(indent=2) }}</pre>
+</div>
+{% endblock %}

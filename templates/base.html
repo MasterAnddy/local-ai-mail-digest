@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="{{ html_lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Local AI Mail Digest</title>
+  <style>
+    :root {
+      --bg: #f5f1e8;
+      --surface: #fffdf7;
+      --ink: #1d2a2f;
+      --accent: #0f766e;
+      --accent-soft: #d9f5ef;
+      --border: #d2c7b6;
+      --danger: #b42318;
+      --warn: #b54708;
+      --muted: #6b7280;
+    }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top left, #fff9ed, var(--bg));
+      color: var(--ink);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    .nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .nav a {
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+    }
+    .panel {
+      background: rgba(255, 253, 247, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 28px rgba(29, 42, 47, 0.08);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid #ebe2d6;
+      vertical-align: top;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+    .p1 { color: var(--danger); font-weight: 700; }
+    .p2 { color: var(--warn); font-weight: 700; }
+    .p3 { color: var(--muted); font-weight: 700; }
+    .grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+    input, select, textarea, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: white;
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      border: none;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #f6f7f9;
+      border-radius: 12px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="nav">
+      <a href="/">{{ t("nav.history") }}</a>
+      <a href="/accounts">{{ t("nav.accounts") }}</a>
+      <a href="/rules">{{ t("nav.rules") }}</a>
+      <a href="/stats">{{ t("nav.stats") }}</a>
+      <a href="/export.csv">{{ t("nav.export_csv") }}</a>
+      <a href="/export.json">{{ t("nav.export_json") }}</a>
+    </div>
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

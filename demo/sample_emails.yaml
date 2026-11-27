@@ -1,0 +1,333 @@
+emails:
+  - account: demo_work
+    hours_ago: 3
+    sender_name: 株式会社サンプル商事 採用担当
+    sender: careers@mail.example.com
+    subject: 【面接のご案内】一次面接（オンライン面談）の日程調整について（株式会社サンプル商事）
+    body: |
+      山田様
+
+      お世話になっております。株式会社サンプル商事の採用担当でございます。
+      この度は弊社のAIエンジニアポジションにご応募いただき、誠にありがとうございます。
+
+      書類選考を通過されましたので、一次面接（interview / オンライン面談）をご案内いたします。
+      日程確認のため、本日中にご返信いただけますと幸いです。
+
+      【候補日程】
+      1. 11月5日(木) 14:00 - 15:00
+      2. 11月6日(金) 10:00 - 11:00
+      3. 11月6日(金) 16:00 - 17:00
+
+      何卒よろしくお願い申し上げます。
+    links:
+      - https://meeting.example.com/interview/sample-room-101
+
+  - account: demo_work
+    hours_ago: 7
+    sender_name: サンプルキャリアエージェント
+    sender: recruiter@scout.example.com
+    subject: 【スカウト】AIリードエンジニア（リモート可）特別ポジションのご案内
+    body: |
+      山田様
+
+      突然のご連絡失礼いたします。サンプルキャリアのエージェントです。
+      山田様のご経歴を拝見し、ぜひお話ししたいポジションがありスカウトのご連絡を差し上げました。
+
+      現在、急成長中のテック企業にてAIエンジニアを求めております。
+      まずは選考ではなくカジュアルな面談として、30分ほどお話しできれば幸いです。
+      ご興味をお持ちいただけましたら、本メールにご返信いただけますと幸いです。
+    links:
+      - https://jobs.example.com/scout/position-ai-lead
+    demo_correction: {level: P1, risk: low, note: 重要エージェントからの直接スカウトのためP1に昇格}
+
+  - account: demo_work
+    hours_ago: 11
+    sender_name: Sample Cloud Billing
+    sender: billing@cloud.example.org
+    subject: "Invoice #INV-2026-891: Payment Due Tomorrow"
+    body: |
+      Hello,
+
+      This is a friendly reminder that invoice #INV-2026-891 for your Sample Cloud subscription is due tomorrow.
+
+      Amount: $128.00 USD
+      Due date: Due tomorrow
+
+      Please review the attached invoice breakdown. If payment has already been scheduled, no further action is required.
+    attachments:
+      - invoice_INV_2026_891.pdf
+
+  - account: demo_work
+    hours_ago: 15
+    sender_name: 株式会社サンプルパートナーズ 法務部
+    sender: legal@partners.example.com
+    subject: 【重要】秘密保持契約書（NDA）締結のお願い
+    body: |
+      山田様
+
+      お世話になっております。株式会社サンプルパートナーズ法務部でございます。
+      事前協議に伴い、秘密保持契約（NDA / agreement）の締結をお願いしたく存じます。
+
+      添付の電子契約（contract）ドラフトをご確認いただき、法務上の修正点等がございましたらご連絡いただけますでしょうか。
+      内容に問題がなければ、電子署名プラットフォームよりご署名をお願いいたします。
+    attachments:
+      - NDA_SamplePartners_2026.pdf
+    links:
+      - https://sign.partners.example.com/contract/doc-90812
+
+  - account: demo_work
+    hours_ago: 19
+    sender_name: SampleID Security Team
+    sender: no-reply@auth.example.com
+    subject: "Security alert: Unusual sign-in from Chrome on Windows"
+    body: |
+      SampleID Account Security
+
+      We detected an unusual sign-in to your SampleID account from Chrome on Windows:
+      Time: Recent
+      IP Address: 192.0.2.1
+      Device: Windows 11 / Chrome
+
+      If this was you, you can safely ignore this security alert.
+      If you did not initiate this sign-in, please review your security settings.
+    links:
+      - https://auth.example.com/security/activity
+
+  - account: demo_private
+    hours_ago: 23
+    sender_name: PayPal Account Security
+    sender: service@paypa1-security.test
+    reply_to: verify@support-desk.test
+    subject: "Urgent action required: Your account suspended due to payment failed"
+    body: |
+      Dear customer,
+
+      Urgent action required! We have detected suspicious activity on your PayPal account.
+      Your account has been temporarily account suspended due to payment failed.
+      To avoid permanent termination, you must verify your account immediately.
+
+      Click below to verify your account and restore access:
+      https://paypa1-security.test/login
+
+      Failure to act within 24 hours will result in permanent closure.
+    links:
+      - https://paypa1-security.test/login
+
+  - account: demo_private
+    hours_ago: 27
+    sender_name: Cloud Engineering Weekly
+    sender: newsletter@news.example.org
+    subject: "Cloud Engineering Weekly #184: Microservices, Rust, and Vector Databases"
+    body: |
+      Welcome to this week's edition of Cloud Engineering Weekly roundup!
+
+      In this issue:
+      1. Deep dive into distributed tracing with OpenTelemetry
+      2. How teams optimize memory in Rust services
+      3. Benchmarking vector databases at scale
+
+      Read the full stories on our publication website.
+      You received this email because you subscribed to our weekly news digest.
+      Unsubscribe at any time using the link below.
+    links:
+      - https://track.example.org/click?id=story1&sub=demo
+      - https://track.example.org/click?id=story2&sub=demo
+      - https://track.example.org/click?id=story3&sub=demo
+      - https://track.example.org/unsubscribe?sub=demo
+
+  - account: demo_private
+    hours_ago: 31
+    sender_name: サンプルブックストア
+    sender: promo@mail.example.net
+    subject: 【秋の特別セール】技術書が最大50%OFF！限定割引クーポンのご案内
+    body: |
+      会員の皆様へ
+
+      いつもサンプルブックストアをご利用いただきありがとうございます。
+      本日より秋の特別sale・プロモーションを開始いたしました！
+
+      プログラミング、AI、インフラ関連の対象書籍が最大50% discount（割引）となります。
+      期間限定のクーポンコード【AUTUMN2026】をご利用ください。
+
+      お得なpromo情報をお見逃しなく！
+      配信停止（unsubscribe）はマイページよりお手続きいただけます。
+    links:
+      - https://shop.example.net/sale/autumn-2026
+
+  - account: demo_work
+    hours_ago: 35
+    sender_name: Sample CI System
+    sender: ci-runner@build.example.com
+    subject: "[CI/CD] Build #1042 passed for main branch"
+    body: |
+      Pipeline status update:
+
+      Repository: internal/mail-service
+      Branch: main
+      Commit: a1b2c3d (Merge pull request #54)
+      Status: SUCCESS (all 48 test suites passed)
+      Duration: 3m 42s
+
+      View complete logs and build artifacts on the CI portal.
+    links:
+      - https://ci.example.com/builds/1042
+    demo_correction: {level: P3, risk: low, note: CI の自動通知のため優先度を P3 に変更}
+
+  - account: demo_private
+    hours_ago: 39
+    sender_name: SampleHub Community
+    sender: notifications@community.example.org
+    subject: Alice mentioned you in a comment on SampleProject
+    body: |
+      Hi,
+
+      Alice left a comment on issue #88:
+      "Thanks for the suggestion! I like this approach, let's follow up on Monday."
+
+      You can view and reply to the comment directly on the thread.
+      Manage your notification preferences or unfollow notifications in settings.
+    links:
+      - https://community.example.org/issues/88#comment-12
+
+  - account: demo_private
+    hours_ago: 43
+    sender_name: サンプルエクスプレス物流
+    sender: tracking@logistics.example.net
+    subject: 【配送状況更新】お荷物の配達が完了いたしました
+    body: |
+      お客様
+
+      いつもサンプルエクスプレスをご利用いただきありがとうございます。
+      ご依頼いただきましたお荷物のお届け（物流配送）が完了いたしました。
+
+      伝票番号: 9812-4567-0012
+      配達日時: 本日 11:45
+      受取方法: 宅配ボックス
+
+      配送状況（status / update）の詳細確認は以下のページをご確認ください。
+    links:
+      - https://logistics.example.net/track?no=981245670012
+
+  - account: demo_work
+    hours_ago: 47
+    sender_name: 佐藤 健太（開発部）
+    sender: sato.kenta@work.example.com
+    subject: 来期の検索機能改善に関するブレスト会議（ミーティング）のお願い
+    body: |
+      山田さん
+
+      お疲れ様です、開発部の佐藤です。
+      来期のロードマップ策定にあたり、検索機能の性能改善についてブレスト会議（meeting）を実施したく存じます。
+
+      所要時間は45分程度、オンライン（Zoom）を予定しております。
+      候補日程をGoogle Calendarにて共有いたしましたので、ご都合のよろしい枠をお選びいただけますでしょうか。
+      よろしくお願いいたします。
+    links:
+      - https://calendar.example.com/schedule/sato-meeting
+
+  - account: demo_work
+    hours_ago: 53
+    sender_name: 田中 誠（技術リード）
+    sender: tanaka.makoto@work.example.com
+    message_id: "<thread-search-arch-01@work.example.com>"
+    subject: 次期マイクロサービスのアーキテクチャ設計レビューについて
+    body: |
+      チームの皆様
+
+      お疲れ様です、田中のほうで次期検索マイクロサービスのアーキテクチャ設計書ドラフトを作成いたしました。
+      添付の設計書をご一読いただき、レビュー（review）および承認（approval）をお願いいたします。
+
+      来週火曜日までにフィードバックをいただけますと幸いです。
+      何卒よろしくお願いいたします。
+    attachments:
+      - search_microservice_arch_v1.pdf
+
+  - account: demo_work
+    hours_ago: 50
+    sender_name: 鈴木 一郎（インフラ担当）
+    sender: suzuki.ichiro@work.example.com
+    message_id: "<thread-search-arch-02@work.example.com>"
+    in_reply_to: "<thread-search-arch-01@work.example.com>"
+    references:
+      - "<thread-search-arch-01@work.example.com>"
+    subject: "Re: 次期マイクロサービスのアーキテクチャ設計レビューについて"
+    body: |
+      田中さん、チームの皆様
+
+      鈴木です。設計書ドラフトを拝見いたしました。
+      キャッシュ戦略とレプリケーション構成について数点コメントを記載いたしました。
+      全体的な方針には賛成ですので、月曜日の定例で細かいパラメータを詰めましょう。
+      よろしくお願いいたします。
+
+  - account: demo_work
+    hours_ago: 57
+    sender_name: 示例智能科技 招聘团队
+    sender: hr@sample-tech.example.com
+    subject: 【面试通知】AI平台研发工程师岗位复试安排与日程确认
+    body: |
+      您好！
+
+      感谢您对示例智能科技的关注。我们非常认可您的技术背景与项目经历。
+      经过初试评估，现诚挚邀请您参加第二轮技术复试（线上面试），并进行详细日程确认。
+
+      请在收到本邮件后尽快（asap）确认以下时间窗口，以便我们锁定面试官日历：
+      - 选项一：下周二 下午 14:30 - 15:30
+      - 选项二：下周三 上午 10:00 - 11:00
+
+      期待与您的深入交流！
+    links:
+      - https://meeting.example.com/interview/sample-tech-round2
+
+  - account: demo_work
+    hours_ago: 61
+    sender_name: 株式会社サンプルラボ 人事部
+    sender: careers@sample-lab.example.com
+    subject: 【内定のご通知】オファー面談及び雇用条件のご案内（株式会社サンプルラボ）
+    body: |
+      山田様
+
+      お世話になっております。株式会社サンプルラボの人事採用担当でございます。
+      この度は弊社の採用選考にご参加いただき、誠にありがとうございました。
+
+      慎重なる選考の結果、山田様に内定（offer）をお出しすることとなりました。
+      つきましては、雇用条件の詳細提示および入社時期の確認のため、オファー面談を設定させていただきたく存じます。
+      添付の条件書（オファーレター）をご一読の上、日程のご希望をお知らせください。
+    attachments:
+      - Offer_Letter_SampleLab_2026.pdf
+
+  - account: demo_private
+    hours_ago: 65
+    sender_name: 开源AI实践周刊
+    sender: digest@weekly.example.org
+    subject: 开源AI周刊第32期：本地大语言模型评测与周刊精选订阅
+    body: |
+      读者朋友们，展信佳！
+
+      欢迎阅读本周的开源AI周刊（weekly news digest）。
+      本期重点内容：
+      - 边缘端推理性能基准测试与对比
+      - 向量检索数据库调优实战
+      - 社区精选开源工具推荐
+
+      若您希望取消订阅（unsubscribe）或调整接收频率，请访问退订页面。
+    links:
+      - https://weekly.example.org/issue/32
+      - https://weekly.example.org/unsubscribe
+
+  - account: demo_private
+    hours_ago: 69
+    sender_name: サンプルエネルギー カスタマーセンター
+    sender: billing@energy.example.net
+    subject: 【ご請求確定】今月の電気・ガス料金確定のお知らせ
+    body: |
+      お客様
+
+      いつもサンプルエネルギーをご利用いただき誠にありがとうございます。
+      2026年10月分の電気・ガス料金のご請求金額が確定いたしました。
+
+      ご請求金額: 8,420円
+      口座振替日: 11月10日
+
+      詳細な内訳および過去のご利用明細（statement / bill）は、会員専用マイページよりご確認いただけます。
+    links:
+      - https://mypage.energy.example.net/statement/202610

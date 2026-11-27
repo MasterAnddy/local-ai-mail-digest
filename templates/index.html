@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h2>{{ t("filter.title") }}</h2>
+  <form method="get" class="grid">
+    <div>
+      <label>{{ t("filter.account") }}</label>
+      <select name="account">
+        <option value="">{{ t("common.all") }}</option>
+        {% for item in accounts %}
+        <option value="{{ item.name }}" {% if filters.account == item.name %}selected{% endif %}>{{ item.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>{{ t("filter.importance") }}</label>
+      <select name="importance">
+        <option value="">{{ t("common.all") }}</option>
+        <option value="P1" {% if filters.importance == "P1" %}selected{% endif %}>P1</option>
+        <option value="P2" {% if filters.importance == "P2" %}selected{% endif %}>P2</option>
+        <option value="P3" {% if filters.importance == "P3" %}selected{% endif %}>P3</option>
+      </select>
+    </div>
+    <div>
+      <label>{{ t("filter.phishing") }}</label>
+      <select name="phishing">
+        <option value="">{{ t("common.all") }}</option>
+        <option value="low" {% if filters.phishing == "low" %}selected{% endif %}>low</option>
+        <option value="medium" {% if filters.phishing == "medium" %}selected{% endif %}>medium</option>
+        <option value="high" {% if filters.phishing == "high" %}selected{% endif %}>high</option>
+      </select>
+    </div>
+    <div>
+      <label>{{ t("filter.keyword") }}</label>
+      <input type="text" name="q" value="{{ filters.q }}" placeholder="{{ t('filter.keyword_placeholder') }}" />
+    </div>
+    <div>
+      <label>{{ t("filter.from_date") }}</label>
+      <input type="date" name="from_date" value="{{ filters.from_date }}" />
+    </div>
+    <div>
+      <label>{{ t("filter.to_date") }}</label>
+      <input type="date" name="to_date" value="{{ filters.to_date }}" />
+    </div>
+    <div>
+      <label>{{ t("filter.unread_only") }}</label>
+      <select name="unread_only">
+        <option value="false" {% if not filters.unread_only %}selected{% endif %}>{{ t("common.no") }}</option>
+        <option value="true" {% if filters.unread_only %}selected{% endif %}>{{ t("common.yes") }}</option>
+      </select>
+    </div>
+    <div style="align-self:end;">
+      <button type="submit">{{ t("filter.submit") }}</button>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>{{ t("history.title") }}</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>{{ t("history.col_importance") }}</th>
+        <th>{{ t("history.col_email") }}</th>
+        <th>{{ t("history.col_account") }}</th>
+        <th>{{ t("history.col_time") }}</th>
+        <th>{{ t("history.col_phishing") }}</th>
+        <th>{{ t("history.col_reason") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td><span class="{{ row.importance_level|lower }}">{{ row.importance_level }}</span></td>
+        <td>
+          <a href="/email/{{ row.email_id }}">{{ row.subject }}</a><br />
+          <small>{{ row.sender_name or row.sender_email }} &lt;{{ row.sender_email }}&gt;</small><br />
+          {% for tag in row.category_tags %}
+          <span class="badge">{{ tag | loc_tag }}</span>
+          {% endfor %}
+        </td>
+        <td>{{ row.account_name }}</td>
+        <td>{{ row.received_at | localtime }}</td>
+        <td>{{ row.phishing_risk }}</td>
+        <td>{{ row.reason | loc }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+

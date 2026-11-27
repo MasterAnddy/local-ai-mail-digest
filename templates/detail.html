@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h2>{{ email.subject }}</h2>
+  <p><strong>{{ t("detail.sender") }}</strong>{{ email.sender_name or email.sender_email }} &lt;{{ email.sender_email }}&gt;</p>
+  <p><strong>{{ t("detail.account") }}</strong>{{ email.account_name }} ({{ email.account_email }})</p>
+  <p><strong>{{ t("detail.received_at") }}</strong>{{ email.received_at | localtime }}</p>
+  <p><strong>{{ t("detail.importance") }}</strong><span class="{{ email.importance_level|lower }}">{{ email.importance_level }}</span> / {{ email.score }}</p>
+  <p><strong>{{ t("detail.phishing") }}</strong>{{ email.phishing_risk }}</p>
+  <p><strong>{{ t("detail.reason") }}</strong>{{ email.reason | loc }}</p>
+  <p><strong>{{ t("detail.action_suggestion") }}</strong>{{ email.action_suggestion | loc_action }}</p>
+  <p><strong>{{ t("detail.source") }}</strong>{{ email.source }}{% if email.model_name %} ({{ email.model_name }}){% endif %}</p>
+  <div>
+    {% for tag in email.category_tags %}
+    <span class="badge">{{ tag | loc_tag }}</span>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel">
+  <h3>{{ t("detail.rule_hits") }}</h3>
+  {% if email.rule_hits %}
+  <table>
+    <thead>
+      <tr>
+        <th>{{ t("detail.col_type") }}</th>
+        <th>{{ t("detail.col_value") }}</th>
+        <th>{{ t("detail.col_weight") }}</th>
+        <th>{{ t("detail.col_reason") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if email.rule_hits is mapping %}
+        {% for key, val in email.rule_hits.items() %}
+        <tr>
+          <td>{{ key }}</td>
+          <td>{{ val }}</td>
+          <td>-</td>
+          <td>-</td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        {% for hit in email.rule_hits %}
+        <tr>
+          <td>{{ hit.hit_type or hit.type or '' }}</td>
+          <td>{{ hit.hit_value or hit.value or '' }}</td>
+          <td>{{ hit.weight if hit.weight is defined else '' }}</td>
+          <td>{{ (hit.reason or '') | loc }}</td>
+        </tr>
+        {% endfor %}
+      {% endif %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>{{ t("common.none") }}</p>
+  {% endif %}
+
+  <h3>{{ t("detail.phishing_reasons") }}</h3>
+  {% if email.phishing_reasons %}
+  <ul>
+    {% for item in email.phishing_reasons %}
+    <li>{{ item | loc }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>{{ t("common.none") }}</p>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h3>{{ t("detail.body_preview") }}</h3>
+  <pre>{{ email.body_text or email.body_preview }}</pre>
+</div>
+
+<div class="panel">
+  <h3>{{ t("detail.manual_correction") }}</h3>
+  <form method="post" action="/email/{{ email.email_id }}/update" class="grid">
+    <div>
+      <label>{{ t("detail.new_importance") }}</label>
+      <select name="importance_level">
+        <option value="P1" {% if email.importance_level == "P1" %}selected{% endif %}>P1</option>
+        <option value="P2" {% if email.importance_level == "P2" %}selected{% endif %}>P2</option>
+        <option value="P3" {% if email.importance_level == "P3" %}selected{% endif %}>P3</option>
+      </select>
+    </div>
+    <div>
+      <label>{{ t("detail.new_phishing") }}</label>
+      <select name="phishing_risk">
+        <option value="low" {% if email.phishing_risk == "low" %}selected{% endif %}>low</option>
+        <option value="medium" {% if email.phishing_risk == "medium" %}selected{% endif %}>medium</option>
+        <option value="high" {% if email.phishing_risk == "high" %}selected{% endif %}>high</option>
+      </select>
+    </div>
+    <div style="grid-column: 1 / -1;">
+      <label>{{ t("detail.note") }}</label>
+      <textarea name="note" rows="4" placeholder="{{ t('detail.note_placeholder') }}"></textarea>
+    </div>
+    <div style="grid-column: 1 / -1;">
+      <button type="submit">{{ t("detail.save_correction") }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

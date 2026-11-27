@@ -1,0 +1,192 @@
+scoring:
+  # 关键词组计分方式：
+  #   diminishing: 首个命中给全额权重，同组后续命中各加 keyword_repeat_step 倍，
+  #                整组上限为 keyword_group_cap 倍（默认）
+  #   group_max:   每组最多只计一次分
+  #   sum:         旧行为，每命中一个关键词就加一次分
+  keyword_scoring_mode: diminishing
+  keyword_repeat_step: 0.5
+  keyword_group_cap: 2.0
+  base_score: 50
+  p1_threshold: 75
+  p2_threshold: 45
+  vip_bonus: 18
+  whitelist_bonus: 12
+  blacklist_penalty: -18
+  urgent_keyword_bonus: 18
+  payment_bonus: 16
+  security_bonus: 17
+  contract_bonus: 16
+  job_bonus: 16
+  work_bonus: 8
+  notification_bonus: 6
+  schedule_bonus: 10
+  advertising_penalty: -22
+  newsletter_penalty: -16
+  social_penalty: -8
+  deadline_bonus: 15
+  attachment_bonus: 4
+  phishing_high_bonus: 14
+  phishing_medium_bonus: 7
+
+global:
+  vip_senders: []
+  vip_domains: []
+  whitelist_senders: []
+  whitelist_domains: []
+  blacklist_senders: []
+  blacklist_domains: []
+  sender_weights:
+    hr@: 8
+    careers@: 10
+    recruiter@: 9
+  domain_weights:
+    github.com: 6
+    linkedin.com: 5
+  keyword_weights: {}
+  job_keywords:
+    - 面试
+    - 面试邀请
+    - interview
+    - 日程确认
+    - schedule confirmation
+    - 提交材料
+    - 提交资料
+    - 适性检査
+    - next step
+    - offer
+    - rejection
+    - follow-up
+    - 招聘
+    - 候选人
+  urgent_keywords:
+    - 紧急
+    - 尽快
+    - asap
+    - 立即处理
+    - final notice
+    - 截止
+    - 本日中
+  payment_keywords:
+    - invoice
+    - payment
+    - 扣款
+    - 付款
+    - 对账
+    - 发票
+    - 欠费
+    - 支付失败
+  security_keywords:
+    - security alert
+    - unusual sign-in
+    - password reset
+    - 验证
+    - 账号安全
+    - 登录异常
+    - 账户冻结
+    - 风险通知
+  contract_keywords:
+    - contract
+    - agreement
+    - nda
+    - 合同
+    - 签约
+    - 法务
+  schedule_keywords:
+    - calendar
+    - schedule
+    - meeting
+    - zoom
+    - teams
+    - 日程
+    - 会议
+    - 面谈
+  work_keywords:
+    - 客户
+    - 项目
+    - deliverable
+    - review
+    - approval
+    - 审批
+    - 需求
+    - 工单
+  notification_keywords:
+    - 通知
+    - reminder
+    - update
+    - status
+    - logistics
+    - 物流
+    - bill
+    - statement
+  advertising_keywords:
+    - sale
+    - discount
+    - promo
+    - unsubscribe
+    - 促销
+    - 优惠
+    - 限时
+    - 广告
+    - 秒杀
+  newsletter_keywords:
+    - newsletter
+    - digest
+    - roundup
+    - subscribe
+    - weekly news
+  social_keywords:
+    - like
+    - follow
+    - mention
+    - comment
+    - 社交
+    - 邀请好友
+  suspicious_keywords:
+    - verify your account
+    - account suspended
+    - payment failed
+    - urgent action required
+    - 账号冻结
+    - 立即验证
+    - 限时恢复
+    - 否则将停用
+  urgency_keywords:
+    - immediate
+    - urgent
+    - 立即
+    - 马上
+    - today
+    - 本日
+  suspicious_attachment_extensions:
+    - .exe
+    - .scr
+    - .js
+    - .bat
+    - .cmd
+    - .html
+    - .zip
+    - .rar
+  deadline_patterns:
+    - (?i)\bby\s+\d{1,2}(:\d{2})?\s*(am|pm)?\b
+    - (?i)\bdue\s+(today|tomorrow|by)\b
+    - 截止[于到]?
+    - 本日中
+    - 今日内
+    - \d{1,2}月\d{1,2}日.*截止
+  brand_domains:
+    microsoft:
+      - microsoft.com
+      - microsoftonline.com
+      - live.com
+    paypal:
+      - paypal.com
+    amazon:
+      - amazon.com
+    google:
+      - google.com
+      - googlemail.com
+    apple:
+      - apple.com
+
+account_overrides: {}

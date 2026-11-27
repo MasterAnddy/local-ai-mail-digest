@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h2>{{ t("accounts.runtime_config") }}</h2>
+  <div class="grid">
+    <div><strong>{{ t("accounts.telegram_status") }}</strong>{{ t("common.yes") if telegram_enabled else t("common.no") }}</div>
+    <div><strong>{{ t("accounts.ollama_url") }}</strong>{{ ollama_base_url }}</div>
+    <div><strong>{{ t("accounts.primary_model") }}</strong>{{ ollama_primary_model }}</div>
+  </div>
+  <p>{{ t("accounts.welcome_hint") }}</p>
+</div>
+
+<div class="panel">
+  <h2>{{ t("accounts.form_title") }}</h2>
+  <form method="post" action="/accounts/save" class="grid">
+    <div>
+      <label>{{ t("accounts.name") }}</label>
+      <input type="text" name="name" placeholder="{{ t('accounts.name_placeholder') }}" required />
+    </div>
+    <div>
+      <label>{{ t("accounts.email_address") }}</label>
+      <input type="email" name="email_address" placeholder="you@example.com" required />
+    </div>
+    <div>
+      <label>{{ t("accounts.username") }}</label>
+      <input type="text" name="username" placeholder="{{ t('accounts.username_placeholder') }}" required />
+    </div>
+    <div>
+      <label>{{ t("accounts.imap_host") }}</label>
+      <input type="text" name="imap_host" placeholder="imap.gmail.com" required />
+    </div>
+    <div>
+      <label>{{ t("accounts.imap_port") }}</label>
+      <input type="number" name="imap_port" value="993" required />
+    </div>
+    <div>
+      <label>{{ t("accounts.login_mode") }}</label>
+      <select name="login_mode">
+        <option value="password">password</option>
+        <option value="app_password">app_password</option>
+      </select>
+    </div>
+    <div>
+      <label>{{ t("accounts.password") }}</label>
+      <input type="password" name="password" placeholder="{{ t('accounts.password_placeholder') }}" />
+    </div>
+    <div>
+      <label>{{ t("accounts.folder") }}</label>
+      <input type="text" name="folder" value="INBOX" />
+    </div>
+    <div>
+      <label>{{ t("accounts.enabled") }}</label>
+      <select name="enabled">
+        <option value="true">{{ t("common.yes") }}</option>
+        <option value="false">{{ t("common.no") }}</option>
+      </select>
+    </div>
+    <div>
+      <label>{{ t("accounts.ssl") }}</label>
+      <select name="use_ssl">
+        <option value="true">{{ t("common.yes") }}</option>
+        <option value="false">{{ t("common.no") }}</option>
+      </select>
+    </div>
+    <div>
+      <label>{{ t("accounts.vip_senders") }}</label>
+      <input type="text" name="vip_senders" placeholder="{{ t('accounts.csv_placeholder') }}" />
+    </div>
+    <div>
+      <label>{{ t("accounts.vip_domains") }}</label>
+      <input type="text" name="vip_domains" placeholder="{{ t('accounts.csv_placeholder') }}" />
+    </div>
+    <div>
+      <label>{{ t("accounts.whitelist_senders") }}</label>
+      <input type="text" name="whitelist_senders" placeholder="{{ t('accounts.csv_placeholder') }}" />
+    </div>
+    <div>
+      <label>{{ t("accounts.whitelist_domains") }}</label>
+      <input type="text" name="whitelist_domains" placeholder="{{ t('accounts.csv_placeholder') }}" />
+    </div>
+    <div>
+      <label>{{ t("accounts.blacklist_senders") }}</label>
+      <input type="text" name="blacklist_senders" placeholder="{{ t('accounts.csv_placeholder') }}" />
+    </div>
+    <div>
+      <label>{{ t("accounts.blacklist_domains") }}</label>
+      <input type="text" name="blacklist_domains" placeholder="{{ t('accounts.csv_placeholder') }}" />
+    </div>
+    <div style="grid-column: 1 / -1;">
+      <button type="submit">{{ t("accounts.save_button") }}</button>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>{{ t("accounts.saved_accounts") }}</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>{{ t("accounts.col_name") }}</th>
+        <th>{{ t("accounts.col_email") }}</th>
+        <th>{{ t("accounts.col_imap") }}</th>
+        <th>{{ t("accounts.col_status") }}</th>
+        <th>{{ t("accounts.col_rules") }}</th>
+        <th>{{ t("accounts.col_action") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for account in accounts %}
+      <tr>
+        <td>{{ account.name }}</td>
+        <td>{{ account.email_address }}</td>
+        <td>{{ account.imap_host }}:{{ account.imap_port }}</td>
+        <td>{{ t("accounts.status_enabled") if account.enabled else t("accounts.status_disabled") }}</td>
+        <td>
+          VIP {{ account.vip_senders|length + account.vip_domains|length }} /
+          {{ t("accounts.badge_whitelist") }} {{ account.whitelist_senders|length + account.whitelist_domains|length }} /
+          {{ t("accounts.badge_blacklist") }} {{ account.blacklist_senders|length + account.blacklist_domains|length }}
+        </td>
+        <td>
+          <form method="post" action="/accounts/{{ account.email_address }}/delete">
+            <button type="submit">{{ t("common.delete") }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

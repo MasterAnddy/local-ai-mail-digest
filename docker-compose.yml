@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    env_file:
+      - .env
+    ports:
+      - "8765:8765"
+    volumes:
+      - ./data:/app/data
+      - ./exports:/app/exports
+      - ./rules.generated.yaml:/app/rules.generated.yaml
+    command: python main.py web --host 0.0.0.0 --port 8765
+
+  daily-run:
+    build: .
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./exports:/app/exports
+      - ./rules.generated.yaml:/app/rules.generated.yaml
+    command: python main.py daily-run

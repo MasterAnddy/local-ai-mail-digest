@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+data/
+exports/
+demo/*.db
+demo/*.db-wal
+demo/*.db-shm
+demo/exports/
+demo/rules.generated.demo.yaml
+dist/
+
+# Local generated rules and runtime output
+rules.generated.yaml
+logs/
+*.log
+*.sqlite*

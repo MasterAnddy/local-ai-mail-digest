@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h2>{{ t("stats.title") }}</h2>
+  <div class="grid">
+    <div><strong>{{ t("stats.window") }}</strong>{{ stats.days }} {{ t("stats.days_unit") }}</div>
+    <div><strong>{{ t("stats.total_corrections") }}</strong>{{ stats.total_corrections }}</div>
+    <div><strong>{{ t("stats.upward") }}</strong>{{ stats.upward }}</div>
+    <div><strong>{{ t("stats.downward") }}</strong>{{ stats.downward }}</div>
+    <div><strong>{{ t("stats.same_level") }}</strong>{{ stats.same_level }}</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>{{ t("stats.trigger_learn_title") }}</h3>
+  <form method="post" action="/learn" class="grid">
+    <div>
+      <label>{{ t("stats.auto_apply_label") }}</label>
+      <select name="auto_apply">
+        <option value="">{{ t("stats.auto_apply_no") }}</option>
+        <option value="true">{{ t("stats.auto_apply_yes") }}</option>
+      </select>
+    </div>
+    <div style="align-self:end;">
+      <button type="submit">{{ t("stats.start_learn_button") }}</button>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <h3>{{ t("stats.recent_suggestions_title") }}</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>{{ t("stats.col_type") }}</th>
+        <th>{{ t("stats.col_target") }}</th>
+        <th>{{ t("stats.col_weight") }}</th>
+        <th>{{ t("stats.col_evidence") }}</th>
+        <th>{{ t("stats.col_status") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in learned_rules %}
+      <tr>
+        <td>{{ item.rule_type }}</td>
+        <td>{{ item.target }}</td>
+        <td>{{ item.suggested_weight }}</td>
+        <td>{{ item.evidence_count }}</td>
+        <td>{{ item.status }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

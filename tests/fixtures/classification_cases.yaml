@@ -1,0 +1,218 @@
+# Labelled regression cases for the rule layer.
+#
+# These are synthetic emails, written to pin down behaviour that was measured to
+# be wrong during the August 2026 review. They are NOT a sample of any real
+# inbox, so the pass rate here is not an accuracy estimate — it is a regression
+# gate. Every case states what it is guarding against.
+#
+# fields:
+#   id            stable identifier
+#   guards        what regression this case exists to catch
+#   expect_level  required importance level
+#   expect_phishing  optional required phishing risk
+#   known_gap     if set, the case is expected to still fail (with this reason)
+
+cases:
+  - id: business_quote_from_sales_address
+    guards: "'sale' 不该命中发件地址里的 sales@，业务报价不是广告"
+    subject: 報價確認
+    body: 附上報價單，請確認後回覆。有任何問題再告訴我。
+    sender_name: 営業部
+    sender: sales@partner.co.jp
+    attachments: [quote.pdf]
+    expect_level: P2
+
+  - id: ci_notification_not_job_mail
+    guards: "'result' 不该把 CI 通知标成求职邮件并升到 P2"
+    subject: "[repo] Update: build status changed"
+    body: >
+      Your workflow run completed today. View the result on GitHub.
+      You are receiving this because you follow this repository.
+      Unsubscribe from these emails.
+    sender_name: GitHub
+    sender: notifications@github.com
+    links:
+      - https://github.com/a/b/1
+      - https://github.com/a/b/2
+      - https://github.com/a/b/3
+    expect_level: P3
+
+  - id: colleague_mail_mentioning_a_brand
+    guards: 同事日常邮件不该因为正文提到 Google 就升到 P1
+    subject: Meeting notes
+    body: I shared the file on Google Drive, please review today.
+    sender_name: Tanaka
+    sender: tanaka@company.co.jp
+    links:
+      - https://drive.google.com/file/1
+    expect_level: P2
+
+  - id: newsletter_with_tracking_links
+    guards: 第三方追踪链接的电子报不该被判成 P2
+    subject: Your monthly newsletter
+    body: Read our update. Unsubscribe anytime.
+    sender_name: Shop News
+    sender: news@shop.com
+    links:
+      - https://click.sendgrid.net/ls/1
+      - https://click.sendgrid.net/ls/2
+      - https://click.sendgrid.net/ls/3
+      - https://click.sendgrid.net/ls/4
+      - https://click.sendgrid.net/ls/5
+      - https://click.sendgrid.net/ls/6
+      - https://click.sendgrid.net/ls/7
+      - https://click.sendgrid.net/ls/8
+      - https://click.sendgrid.net/ls/9
+      - https://click.sendgrid.net/ls/10
+    expect_level: P3
+
+  - id: interview_invitation
+    guards: 真正的面试邀请必须是 P1
+    subject: 面接のご案内：一次面試邀請與日程確認
+    body: 您好，感謝您提交材料。誠邀您參加面試，請於本日中回覆可面談的日程。
+    sender_name: 採用担当
+    sender: recruit@company.co.jp
+    links:
+      - https://company.co.jp/schedule
+    expect_level: P1
+    expect_phishing: low
+
+  - id: interview_overlapping_keywords
+    guards: 同组关键词重复命中不该把分数推到饱和
+    subject: 面试邀请：面试日程确认
+    body: 我们诚邀您参加面试，请确认面试日程后回复。
+    sender_name: HR
+    sender: hr@company.com
+    expect_level: P1
+
+  - id: plain_promotional_mail
+    guards: 促销信必须是 P3
+    subject: "Weekly Sale: 50% discount, limited promo"
+    body: >
+      Don't miss our sale. Discount up to 50%. Follow us and like our page.
+      Unsubscribe here. Newsletter digest weekly news.
+    sender_name: Shop
+    sender: promo@shop.com
+    links:
+      - https://shop.com/sale
+    expect_level: P3
+
+  - id: real_phishing_attempt
+    guards: 真钓鱼信必须是 high，改动不能削弱钓鱼检测
+    subject: Your account was suspended - verify your account now
+    body: Urgent action required. Payment failed. 立即驗證 otherwise 賬號凍結. Click below.
+    sender_name: PayPal Security
+    sender: security@paypa1-secure.com
+    reply_to: attacker@mail.ru
+    links:
+      - http://192.168.4.7/verify
+    expect_phishing: high
+
+  - id: colleague_work_request
+    guards: 一般同事工作往来是 P2
+    subject: 關於下週專案 review 的需求確認
+    body: 你好，附上專案需求文件，請 review 後回覆。謝謝。
+    sender_name: 田中
+    sender: tanaka@company.co.jp
+    attachments: [spec.pdf]
+    expect_level: P2
+
+  - id: account_security_alert
+    guards: 账号安全告警是 P1
+    subject: Security alert：账号登录异常
+    body: 我们检测到你的账户在新设备上登录异常，如果不是本人操作请立即处理并修改密码。
+    sender_name: 安全中心
+    sender: security@company.co.jp
+    expect_level: P1
+
+  - id: social_platform_notification
+    guards: "'like' / 'follow' 类社交通知是 P3，且不该误伤含 like 的普通词"
+    subject: Someone liked your post
+    body: Your post got 3 new likes and 1 comment. Follow more people to see updates.
+    sender_name: SocialApp
+    sender: notify@socialapp.com
+    links:
+      - https://socialapp.com/notifications
+    expect_level: P3
+
+  - id: word_containing_sale_is_not_advertising
+    guards: "wholesale / salesforce 这类词不该触发广告惩罚"
+    subject: Salesforce 帳號權限調整
+    body: 你好，已經幫你把 Salesforce 的權限調整完成，請確認是否可以正常登入。
+    sender_name: IT
+    sender: it@company.co.jp
+    expect_level: P2
+
+  - id: vip_sender_must_outrank_keywords
+    guards: VIP 发件人不该被一堆关键词惩罚淹没
+    subject: "Quick note - our weekly update and a small discount for you"
+    body: Hi, sending our weekly newsletter update. Unsubscribe anytime.
+    sender_name: Important Client
+    sender: boss@client.co.jp
+    account_vip_senders: [boss@client.co.jp]
+    expect_level: P2
+
+  - id: payment_failure_from_known_service
+    guards: 付款失败通知是 P1
+    subject: 扣款失敗通知
+    body: 您好，本月訂閱的扣款失敗，請於三日內更新付款方式，否則服務將暫停。
+    sender_name: Billing
+    sender: billing@service.co.jp
+    expect_level: P1
+
+  - id: logistics_update
+    guards: 物流更新是 P3，不该因为 update/status 升级
+    subject: 配送状況のお知らせ
+    body: お荷物の配送状況が更新されました。status update available.
+    sender_name: 配送センター
+    sender: info@delivery.co.jp
+    links:
+      - https://delivery.co.jp/track
+    expect_level: P3
+    known_gap: >
+      base_score=50 高于 p2_threshold=45，任何没有负向信号的邮件默认就是 P2。
+      这是阈值设计问题，不是关键词问题，需要用真实修正数据校准后再动。
+
+  - id: brand_body_impersonation_with_threat_keywords
+    guards: 正文提及品牌且伴随威胁措辞与非官方外链时，仍须触发品牌冒充并判为至少 medium 风险
+    subject: Security notice for your account
+    body: >
+      We noticed unusual activity on your Microsoft account.
+      Urgent action required: verify your account now or your account suspended.
+    sender_name: Account Team
+    sender: alert@notice-center.org
+    links:
+      - https://login-check.notice-center-verify.net/session
+    expect_level: P2
+    expect_phishing: medium
+
+  - id: multi_host_links_with_reply_to_mismatch
+    guards: 多个不同外部域名链接配合 Reply-To 不一致时，外链封顶后仍须保持 medium 钓鱼风险
+    subject: Document shared for your confirmation
+    body: Please check the attached links and reply if any changes are needed.
+    sender_name: Partner Desk
+    sender: desk@partner-portal.org
+    reply_to: collect@other-inbox.net
+    links:
+      - https://cdn-one.external-host.net/doc
+      - https://track-two.another-host.org/open
+      - https://files-three.third-host.io/view
+    expect_level: P2
+    expect_phishing: medium
+
+  - id: newsletter_with_tracking_host_and_footer_brand
+    guards: 含单一追踪域名且页脚顺带提及品牌的电子报，钓鱼风险必须保持为 low 且分级为 P3
+    subject: Weekly news digest and product roundup
+    body: >
+      Here is our weekly newsletter roundup.
+      Follow us on social media or get our app on Google Play and Apple App Store.
+      Unsubscribe from this digest anytime.
+    sender_name: Tech Digest
+    sender: digest@techmedia.io
+    links:
+      - https://track.mailer-analytics.net/c/101
+      - https://track.mailer-analytics.net/c/102
+      - https://track.mailer-analytics.net/c/103
+    expect_level: P3
+    expect_phishing: low
+
