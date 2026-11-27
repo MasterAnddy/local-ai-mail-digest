@@ -1,6 +1,6 @@
 # ローカル AI メールトリアージ（Local AI Mail Digest）
 
-複数のメール口座を IMAP で読み取り、ルールと Ollama で重要度を判定するシステムです。分類結果は SQLite に保存し、必要に応じて Telegram で通知を受け取れます。
+複数のメール口座を IMAP で読み取り、ルールと Ollama で重要度を判定するシステムです。推論は既定で同じ PC の Ollama で行い、外部の有料 AI API は使いません。分類結果は SQLite に保存し、必要に応じて Telegram で通知を受け取れます。
 
 [简体中文](README.zh-CN.md)
 
@@ -132,8 +132,8 @@ flowchart TD
 
 ## 設計で重視した点
 
-1. **推論と通知** ([`prompts.py`](prompts.py), [`telegram_notifier.py`](telegram_notifier.py))
-   Ollama が停止していてもルールで分類を継続します。Telegram を設定すると、通知や日報には件名、送信者、口座名、判定理由などが含まれます。自由記述の理由には本文の内容が含まれる場合があります。
+1. **ローカル推論とフォールバック** ([`prompts.py`](prompts.py), [`telegram_notifier.py`](telegram_notifier.py))
+   既定では同じ PC の Ollama（`127.0.0.1:11434`）で推論し、Ollama が停止していてもルールで分類を継続します。Telegram を設定すると、通知や日報には件名、送信者、口座名、判定理由などが含まれます。自由記述の理由には本文の内容が含まれる場合があります。
 2. **ルール＋LLM＋人間による協調判断** ([`classifier.py`](classifier.py), [`prompts.py`](prompts.py))
    LLM に単独で最終判断を委ねず、ルール判定結果を安全マージします。求職・VIP・高リスクフィッシング判定は P3 への降格を禁止し、不確実な場合は保守的に P2 に寄せる安全弁を設けています。
 3. **判定の説明可能性（Explainability）** ([`rules_engine.py`](rules_engine.py), [`storage.py`](storage.py))
@@ -145,7 +145,7 @@ flowchart TD
 6. **運用上の耐障害性** ([`main.py`](main.py), [`email_fetcher.py`](email_fetcher.py), [`telegram_notifier.py`](telegram_notifier.py))
    特定口座のエラーが他口座のスキャンを阻害しない障害分離、未分類メールのみ本文を取得する I/O 最適化、タイムゾーンを考慮した日報範囲計算、送信失敗メッセージの再送制御を徹底しています。
 7. **多層防御セキュリティ** ([`webapp.py`](webapp.py), [`telegram_notifier.py`](telegram_notifier.py), [`tools/make_submission_zip.py`](tools/make_submission_zip.py))
-   Web パネルは状態変更リクエストの送信元ヘッダーを検査し、Telegram の送信エラーからは設定済み Bot トークンを伏せます。提出用 zip の検査は所定のトークン形式、秘密鍵のヘッダー、個人パスなどが対象です。設定値には空欄や `changeme` などのプレースホルダーを許容します。送信者やドメインを含み得るルートの `rules.generated.yaml` は収録対象から除外します。
+   Web パネルは状態変更リクエストの送信元ヘッダーを検査し、Telegram の送信エラーからは設定済み Bot トークンを伏せます。提出用 zip の検査は所定のトークン形式、秘密鍵のヘッダー、個人パスなどが対象です。送信者やドメインを含み得るルートの `rules.generated.yaml` は収録対象から除外します。
 
 ※設計判断の背景や数式、詳細な仕様については [docs/DESIGN.ja.md](docs/DESIGN.ja.md) をご参照ください。
 
@@ -208,7 +208,8 @@ python main.py daily-run
 ```
 
 ### 4. 定期実行の設定
-- **Windows**：[`register_windows_tasks.ps1`](register_windows_tasks.ps1) は朝 8 時と夜 19 時の日報を毎日登録します。スキャンは登録日の午前 0 時を起点に、既定で 15 分間隔・1 日間の繰り返しです。継続運用するには、タスク スケジューラでこのスキャンのトリガーを「毎日」に変更し、15 分間隔・継続時間 1 日を指定します。ランナーは `%LOCALAPPDATA%\SharedProjects\local_ai_mail_digest` 配下の `.env` と `data` を使います。
+- **Windows**：[`register_windows_tasks.ps1`](register_windows_tasks.ps1) は、朝 8 時・夜 19 時の日報（毎日）と、15 分間隔のスキャン（登録日の午前 0 時から 1 日間）を登録します。継続して使うには、タスク スケジューラでスキャンのトリガーを「毎日」に変更し、15 分間隔・継続時間 1 日を指定します。
+  ランナーは `%LOCALAPPDATA%\SharedProjects\local_ai_mail_digest` 配下の `.env` と `data` を使います。このフォルダーは `setup_this_pc.ps1` または `start.bat` の初回実行で作成されるので、口座の設定はこのフォルダーの `.env` に書きます。
 - **学習と起動時の補完**：週次で提案を作る場合は `python main.py learn --days 7` を週 1 回、起動時に補完する場合は `python main.py startup-catchup` をログオン時などに別途登録します。新しい提案がある場合に保留中の提案が更新され、`--apply` を付けると生成ルールにも書き込みます。
 - **Docker**：プロジェクト直下に `.env` を準備して `docker compose up -d --build web` を実行し、`http://127.0.0.1:8765` を開きます。Web と `docker compose run --rm daily-run` はホストの `data/` を共有し、生成ルールは `data/rules.generated.yaml` に保存します。既存のルートの生成ルールを引き継ぐ場合は、初回起動前に `data/` へコピーします。ビルド時は `.dockerignore` で `.env` や実行時データを除外します。ホスト側の Ollama を使う場合は、コンテナから接続できるアドレスを `OLLAMA_BASE_URL` に指定してください。
 
@@ -328,4 +329,4 @@ local-ai-mail-digest/
 
 ---
 
-個人開発プロジェクトです（AI コーディング支援を活用）。
+AI コーディング支援を活用した個人制作です。

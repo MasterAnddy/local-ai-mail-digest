@@ -501,7 +501,9 @@ P1 即时通知和日报都会发送发件人、主题、账户名和分类理�
 
 - [`scheduler.md`](./scheduler.md)
 
-Windows 注册脚本 `register_windows_tasks.ps1` 设置每天 08:00 的晨报和 19:00 的晚报。扫描任务从注册日零时开始，默认每 15 分钟重复，持续一天。要让它长期运行，请把该扫描任务的触发器改为“每天”，设置每 15 分钟重复、持续 1 天。任务使用 `%LOCALAPPDATA%\SharedProjects\local_ai_mail_digest` 下的 `.env` 和 `data`。
+Windows 注册脚本 `register_windows_tasks.ps1` 会注册每天 08:00 的晨报、19:00 的晚报，以及每 15 分钟一次的扫描（从注册日零时起持续一天）。要让扫描长期运行，请把它的触发器改为“每天”，设置每 15 分钟重复、持续 1 天。
+
+任务使用 `%LOCALAPPDATA%\SharedProjects\local_ai_mail_digest` 下的 `.env` 和 `data`。这个目录在首次运行 `setup_this_pc.ps1` 或 `start.bat` 时创建，账户配置请写在这个目录的 `.env` 中。
 
 需要开机补跑时，另行把 `python main.py startup-catchup` 加入登录任务。它先扫描，再按配置时区尝试发送当天已经到点的晨报和晚报。也可以在自己的调度器中设置每小时执行 `python main.py scan`、每天定时执行 `python main.py digest --refresh`。
 
@@ -630,4 +632,6 @@ python -m pytest
 - OCR / PDF 附件摘要
 - 更细粒度的求职阶段标签
 
-本项目由个人在 AI 编程辅助下开发。
+---
+
+这是使用 AI 编程辅助完成的个人作品。
