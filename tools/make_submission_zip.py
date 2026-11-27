@@ -62,6 +62,7 @@ EXCLUDED_FILE_PATTERNS = (
 )
 
 EXCLUDED_EXACT_FILES = {
+    "rules.generated.yaml",
     "demo/rules.generated.demo.yaml",
 }
 
@@ -82,7 +83,7 @@ UNIX_USER_PATH_RE = re.compile(
     re.IGNORECASE,
 )
 
-CONFIG_OR_MD_EXTS = {".yaml", ".yml", ".toml", ".cfg", ".md"}
+CONFIG_OR_MD_EXTS = {".yaml", ".yml", ".toml", ".cfg", ".ini", ".md"}
 
 # Matches KEY=value or KEY: value
 KEY_VALUE_RE = re.compile(
@@ -133,6 +134,8 @@ def is_file_included(rel_path: Path) -> bool:
             return False
 
     # 3. Allowlist
+    if rel_posix in {".dockerignore", "pytest.ini"}:
+        return True
     for pat in ALLOWLIST_PATTERNS:
         if pat == "Dockerfile" and name == "Dockerfile":
             return True

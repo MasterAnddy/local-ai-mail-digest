@@ -91,6 +91,8 @@ def test_allowlisted_files_included_and_exclusions_absent(
         "pyproject.toml",
         "setup.cfg",
         "Dockerfile",
+        ".dockerignore",
+        "pytest.ini",
         ".env.example",
         ".gitignore",
         "tests/fixtures/cases.yaml",
@@ -108,6 +110,8 @@ def test_allowlisted_files_included_and_exclusions_absent(
     excluded_rel = [
         ".env",
         ".env.local",
+        "rules.generated.yaml",
+        "local/pytest.ini",
         "data/x.db",
         "data/x.db-wal",
         "data/x.db-shm",

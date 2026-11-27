@@ -1,0 +1,35 @@
+# Keep locally generated data and untracked files out of the image.
+**
+
+# Runtime inputs for COPY in the Dockerfile.
+!requirements.txt
+!.env.example
+!rules.yaml
+!demo/sample_emails.yaml
+!__init__.py
+!classifier.py
+!config.py
+!demo_mode.py
+!email_fetcher.py
+!evaluation.py
+!export_utils.py
+!main.py
+!model_router.py
+!models.py
+!phishing_detector.py
+!prompts.py
+!rules_engine.py
+!runtime_guard.py
+!setup_wizard.py
+!start.py
+!storage.py
+!telegram_notifier.py
+!ui_i18n.py
+!webapp.py
+!weekly_learning.py
+!templates/accounts.html
+!templates/base.html
+!templates/detail.html
+!templates/index.html
+!templates/rules.html
+!templates/stats.html

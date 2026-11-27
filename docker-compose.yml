@@ -3,20 +3,22 @@ services:
     build: .
     env_file:
       - .env
+    environment:
+      GENERATED_RULES_PATH: /app/data/rules.generated.yaml
     ports:
-      - "8765:8765"
+      - "127.0.0.1:8765:8765"
     volumes:
       - ./data:/app/data
       - ./exports:/app/exports
-      - ./rules.generated.yaml:/app/rules.generated.yaml
     command: python main.py web --host 0.0.0.0 --port 8765
 
   daily-run:
     build: .
     env_file:
       - .env
+    environment:
+      GENERATED_RULES_PATH: /app/data/rules.generated.yaml
     volumes:
       - ./data:/app/data
       - ./exports:/app/exports
-      - ./rules.generated.yaml:/app/rules.generated.yaml
     command: python main.py daily-run

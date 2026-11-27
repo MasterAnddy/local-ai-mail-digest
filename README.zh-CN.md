@@ -2,7 +2,7 @@
 
 [日本語](README.md)
 
-一个默认本地运行、零付费 API 依赖的邮件分级系统。它会通过 IMAP 抓取未读邮件，优先使用 Ollama 本地模型分类，失败时自动回退到规则引擎，并通过 Telegram 发送日报和可选的 P1 即时提醒。
+一个默认本地运行、零付费 API 依赖的邮件分级系统。它通过 IMAP 获取未读邮件，先用规则判定，再结合 Ollama 的结果分级。推理失败时保留规则结果，配置 Telegram 后可发送日报和 P1 即时提醒。
 
 ## 适用场景
 
@@ -12,20 +12,20 @@
 - 钓鱼风险启发式检测
 - 通过 Web 面板复核结果并持续学习你的偏好
 
-## 离线演示模式（3 分钟免配置体验）
+## 离线演示模式
 
-如果您只想快速体验效果，无需配置任何真实邮箱账号、Telegram Bot 或本地 Ollama 实例，可直接运行离线演示模式：
+在项目根目录按下文安装 `requirements.txt` 中的依赖后，即可体验合成邮件的分类和复核，无需准备真实邮箱、Telegram Bot 或 Ollama。
 
 ```bash
 python main.py demo
 ```
 
-演示模式特性与安全保证：
-- **零外部依赖**：内置 18 封涵盖日、英、中三语的合成邮件样本（`demo/sample_emails.yaml`），包含招聘面接、猎头スカウト、合同审查、高危钓鱼欺诈、社交通知等多种典型场景。
-- **数据库完全隔离**：演示数据与配置仅写入 `demo/` 目录下的独立 SQLite 数据库（`demo/demo_mail_digest.db`），绝不触碰生产数据库（`data/mail_digest.db`）或覆盖 `.env` 中的账户配置。
-- **规则隔离**：演示模式下的规则修改与学习建议仅写入 `demo/rules.generated.demo.yaml`，基础规则 `rules.yaml` 严格保持只读，不影响生产规则文件。
-- **零网络与外部调用**：启动时自动清空 Telegram Token 与 Chat ID，不发起 IMAP 邮件拉取，不连接本地或远端 Ollama 模型，所有邮件通过规则引擎确定性完成初判与评分。
-- **内置人工修正样例**：预置典型人工修正记录（如将スカウト邮件上调至 P1、将自动化通知下调至 P3），便于直接预览学习统计页面。
+演示数据与启动流程如下。
+
+- 程序先读取指定或默认的 `.env` 和环境变量，解析账户配置并创建配置中的数据与导出目录。账户 JSON 格式错误会在这一步中断启动。
+- 随后切换到虚构账户和独立数据库 `demo/demo_mail_digest.db`，清空 Telegram 发送配置。程序从 `demo/sample_emails.yaml` 加载 18 封中、日、英合成邮件，用规则完成分类，无需连接 IMAP、Telegram 或 Ollama。
+- 基础规则默认从 `rules.yaml` 读取，演示中的规则变更写入 `demo/rules.generated.demo.yaml`。
+- 新建的演示数据库有 2 条人工修正和 0 条规则建议。在“学习统计”页运行学习后，可以查看根据修正生成的建议。
 
 常用演示参数：
 ```bash
@@ -60,9 +60,9 @@ python main.py demo --port 8765    # 自定义监听端口（默认: 8765）
 - 钓鱼 / 欺诈风险评分与触发原因
 - Telegram 每日摘要 + 可选 P1 即时推送
 - 本地 Web 面板查看、筛选、修正、导出、管理规则（支持中日双语界面）
-- 每周根据人工修正生成 `rules.generated.yaml`
-- 用人工修正记录评估分类准确率（混淆矩阵 + 回归检测）
-- 改完规则后可对历史邮件重跑分类
+- 在 CLI 或 Web 面板运行学习，按近期人工修正生成规则建议
+- 用同一批人工修正比较规则改动前后的分类结果，并检查未修正样本的分类变化
+- 规则更新后，按扫描条件从 IMAP 重新获取并分类邮件
 - 开箱即用的离线演示模式（`demo`）
 - 作品集提交包构建与敏感信息扫描工具（`tools/make_submission_zip.py`）
 
@@ -96,15 +96,9 @@ start.bat
 - 初始化数据库
 - 启动 Web 面板
 
-首次向导默认只要求你填写：
+向导会询问 Telegram 通知参数、Ollama 地址、可选的 API 密钥和模型名。只有启用 Telegram 通知时才需要填写 Bot Token 与 Chat ID。模型名有默认值。
 
-- Telegram Bot Token
-- Telegram Chat ID
-- Ollama 地址
-- 可选的 LLM API Key
-- 主模型 / fallback 模型
-
-邮箱账户可以随后在 Web 面板的 `/accounts` 页面里添加，不必手改 `.env`。
+上述入口使用 `%LOCALAPPDATA%\SharedProjects\local_ai_mail_digest` 下的 `.env`、虚拟环境和 `data`。首次运行 `py start.py` 或 `start.bat` 时，会优先复制项目根目录已有的 `.env`。`start.ps1` 则从 `.env.example` 创建本机配置。若已运行向导，请编辑本机的 `.env`，并在 `/accounts` 检查已入库的示例账户。
 
 ### 1. 安装 Ollama 并准备模型
 
@@ -120,7 +114,7 @@ ollama pull phi4:latest
 ### 2. 创建虚拟环境
 
 ```bash
-cd local_ai_mail_digest
+cd local-ai-mail-digest
 python -m venv .venv
 ```
 
@@ -156,23 +150,11 @@ Windows PowerShell 也可以用：
 Copy-Item .env.example .env
 ```
 
-必须填写：
+- 需要 Telegram 通知时填写 `TELEGRAM_BOT_TOKEN` 和 `TELEGRAM_CHAT_ID`。
+- 使用模型时，`PRIMARY_MODEL` 和 `FALLBACK_MODEL` 可保留默认值，也可以按已安装的模型调整。`OLLAMA_API_KEY` 仅在所选服务需要认证时填写。
+- `UI_LANG` 控制 Web 面板的语言，可选 `zh` 或 `ja`，默认 `zh`。
 
-- `TELEGRAM_BOT_TOKEN`
-- `TELEGRAM_CHAT_ID`
-- `PRIMARY_MODEL`
-- `FALLBACK_MODEL`
-
-可选填写：
-
-- `OLLAMA_API_KEY`
-- `UI_LANG=zh`（Web 面板界面语言，可选 `zh` 或 `ja`，默认 `zh`）
-
-如果你不想手工编辑邮箱账户，可以先只填上面这些字段，然后：
-
-1. `python main.py web`
-2. 打开 [http://127.0.0.1:8765/accounts](http://127.0.0.1:8765/accounts)
-3. 在页面里添加 Gmail / Outlook / QQ / 企业邮箱账户
+在首次启动前，把示例账户替换为自己要使用的邮箱，并删除或禁用其余示例。模板中的第一个账户默认启用。`python main.py web` 允许环境中没有邮箱账户，可在[账户管理页面](http://127.0.0.1:8765/accounts)添加或编辑账户。`scan`、`daily-run` 等命令在打开数据库之前会检查环境配置，其中至少要有一个账户。
 
 如果你想把扫描范围固定在某个日期之后，可以在 `.env` 里加入：
 
@@ -183,7 +165,7 @@ SCAN_SINCE_DATE=2026-01-01
 常见 IMAP 服务器：
 
 - Gmail: `imap.gmail.com:993`
-- Outlook: `outlook.office365.com:993`
+- Outlook.com 的 IMAP 需要 OAuth2。当前程序使用密码或应用专用密码执行 IMAP LOGIN，暂不支持 Outlook.com。
 - QQ 邮箱: `imap.qq.com:993`
 - 企业邮箱: 按你服务商提供的 IMAP 参数填写
 
@@ -220,16 +202,16 @@ python main.py web
 系统不会把模型写死成单模型，而是走优先级路由：
 
 1. 读取 `MODEL_PRIORITY_LIST`
-2. 通过 Ollama `/api/tags` 探测本地已安装模型
+2. 通过 Ollama 的 `/api/tags` 查询指定服务上已安装的模型
 3. 如果 `USE_STRONGEST_AVAILABLE=true`，优先选择列表中排位最高且已安装的模型
 4. 如果机器 CPU / 内存超过阈值，或上一次主模型推理超过 `MODEL_DEGRADE_LATENCY_SECONDS`，优先降级到 `FALLBACK_MODEL`
 5. 如果 Ollama 调用失败或模型输出非法 JSON，自动回退到规则引擎
 
-这套策略比“盲目自动探测最强模型”更稳，因为真正的“最强”由你的配置顺序定义。
+推理请求发送到 `OLLAMA_BASE_URL`（默认 `http://127.0.0.1:11434`），包含账户名和邮箱地址、发件人、主题以及最多 3,000 字的正文等信息。将地址改为其他主机后，该主机会收到这些字段。
 
 ### 高负载程序运行时暂停 AI 分类
 
-当检测到配置的高负载程序（例如游戏或视频剪辑软件）运行时，系统会保持后台静默并暂停邮件 AI 分类；程序退出后自动继续，不会漏掉原计划的晨报或晚报。默认配置的进程列表为空（即默认不暂停）。相关配置如下：
+默认进程列表为空。配置后，扫描在开始以及处理下一封邮件前检查目标进程。检测到目标时会等待，并尝试卸载已配置且驻留的 Ollama 模型。进程退出后继续扫描，依赖这次扫描的日报可能推迟。
 
 ```dotenv
 PAUSE_WHEN_PROCESS_RUNNING=true
@@ -237,7 +219,7 @@ PAUSE_PROCESS_NAMES=game.exe,video_editor.exe
 PAUSE_CHECK_INTERVAL_SECONDS=15
 ```
 
-扫描过程中检测到目标程序启动时，当前正在执行的单次模型请求会先结束，随后暂停。可以在 `PAUSE_PROCESS_NAMES` 中配置需要检测的进程名称，多个程序用英文逗号分隔。
+已发出的模型请求会先结束。需要检测多个进程时，用英文逗号分隔进程名。
 
 ## 多邮箱配置方式
 
@@ -248,7 +230,7 @@ PAUSE_CHECK_INTERVAL_SECONDS=15
 
 示例已经写在 `.env.example` 里。
 
-`.env` 中的邮箱账户仅在数据库中尚不存在该邮箱地址时插入。已有记录不会被 `.env` 或扫描覆盖，因此在 Web 面板 `/accounts` 中所做的修改（启用状态、VIP / 白名单 / 黑名单、IMAP 设置等）始终优先生效。如需修改已有账户，请在 Web 面板中编辑；仅修改 `.env` 不会更新已入库的账户。
+启动时按邮箱地址把环境配置中尚未入库的账户加入数据库，已入库账户的 IMAP 设置、VIP 名单等可在 Web 面板修改。扫描时先读取数据库里已启用的账户。如果数据库没有账户，或者所有账户都已停用，就使用环境配置里仍启用的账户。要停用某个账户，请同时核对 Web 面板及环境配置中的启用状态。
 
 ## CLI 命令
 
@@ -307,7 +289,7 @@ python main.py delete-account --email you@gmail.com --email you@outlook.com
 - 邮箱始终以只读模式打开，邮件在服务器端保持未读状态。
 - 常规扫描会先批量拉取匹配邮件的 Message-ID 标头，跳过数据库中已分类的邮件，仅对新邮件下载完整内容。若邮件缺少 Message-ID 或标头获取失败，出于可靠性考虑会完整下载该邮件，不在存疑时跳过。
 - `--limit N` 作用于跳过已分类邮件之后，即最多下载 N 封最新的新邮件。
-- 若需要全量重新拉取并重新分类，可执行 `python main.py scan --reclassify`。
+- 加上 `--reclassify` 时，本次从 IMAP 重新拉取的邮件中也包括先前已分类的邮件。
 - IMAP 连接超时时间为 60 秒，避免无限等待。
 - 容错处理：单个邮箱出现网络、登录或搜索失败时，记录日志后继续扫描后续邮箱；单封邮件在分类或入库时失败会被记录并跳过，不中断其他邮件的处理。
 
@@ -345,7 +327,7 @@ python main.py daily-run --since 2026-01-01
 python main.py learn --days 7
 ```
 
-直接写入 `rules.generated.yaml`：
+生成建议并在有建议时写入生成规则文件：
 
 ```bash
 python main.py learn --days 7 --apply
@@ -383,18 +365,17 @@ python main.py evaluate --no-accepted          # 跳过弱标注回归检查
 python main.py evaluate --json --output report.json
 ```
 
-默认是 **rules-only**：不调用 Ollama。这样评估可复现、几秒钟跑完，
-而且分级结果本来大部分就是规则层决定的。
+默认仅使用规则。用相同的样本、规则与配置重复评估，可以对照每个样本的结果。
 
-### 重跑历史邮件的分类
+### 重新分类符合扫描条件的邮件
 
-规则改完之后，旧邮件不会自动重新分类。要重跑：
+`--reclassify` 重新访问 IMAP，并保留当前的筛选范围。默认只取未读邮件，`--all` 可包含已读邮件。`--since` 或配置的起始日期以及 `--limit` 仍然生效。只在本地数据库中留存的邮件不在这次扫描范围内。
 
 ```bash
 python main.py scan --reclassify
 ```
 
-这个模式会**自动关闭 P1 即时推送**，避免几个月前的邮件重新触发一遍 Telegram 轰炸。
+重新分类会自动关闭本次 P1 即时推送。
 旧的分类记录不会被删除，只是 `is_latest` 置 0，历史仍然可查。
 
 ### 导出
@@ -416,17 +397,17 @@ python main.py export --format json
 - 查看每周修正统计
 - 触发规则学习
 - 导出 CSV / JSON
-- 跨站请求防护：状态变更请求（POST 等）若 `Origin` 或 `Referer` 属于其他站点，直接返回 403 拒绝，防止外部网页向本地面板跨站提交表单；未携带此类标头的非浏览器请求（如 curl）正常放行。比对依据 `Host` 请求头，若在面板前配置反向代理必须保留并透传 `Host`
+- 跨站请求防护：对 POST、PUT、PATCH、DELETE，先检查 `Origin`，缺少时才使用 `Referer`。按协议、主机和有效端口与目标地址对比，不匹配时返回 403。两个标头都缺少时放行。反向代理应保留面板所见的协议与 `Host`。
 - 输入参数校验：非法输入（未知规则列表、空值、未指定账户名的账户级规则、非法等级或风险值）返回 400 与错误提示，而非服务端错误
 - 账户级联删除：在面板中删除邮箱账户时，会同步级联清理该账户已存储的邮件、分类结果、推送记录与人工修正记录
 
 ## 关键词计分方式
 
-关键词匹配有两条规则，都在 `rules.yaml` 的 `scoring` 里可调：
+匹配边界由代码决定。命中后的组内计分方式在 `rules.yaml` 的 `scoring` 中配置。
 
 **1. 英文关键词按词边界匹配**
 
-纯 ASCII 关键词会被包上 `\b`，中日文关键词保持子串匹配（中日文没有词边界可锚定）。
+对于纯 ASCII 关键词，如果开头或结尾是字母、数字或下划线，代码就在对应一侧加上 `\b`。中日文关键词使用子串匹配。
 所以 `sale` 不再命中 `sales@partner.co.jp` 或 `Salesforce`，`like` 不再命中 `liked`，
 但 `Weekly Sale` 和 `follow-up` 照常命中。
 
@@ -447,16 +428,13 @@ scoring:
 - `group_max`：每组最多计一次分。
 - `sum`：旧行为，每命中一个关键词就加一次分。
 
-为什么要改：旧的 `sum` 让命中「数量」压过命中「重要性」。
-一封促销信可以叠出 -234 分的权重，把 +18 的 VIP 加权彻底淹没；
-而一封面试信同时命中 `面试` 和 `面试邀请`，同一个信号被算了两次。
-同样一封 VIP 发来的促销信，权重总和从 -198 降到 -52。
+例如，同组关键词的基础权重为 16，命中两项时，`sum` 得 32 分。按上面的默认参数，`diminishing` 得 24 分，命中三项后达到 32 分的上限。加分与减分都按这个倍数计算。可在 `tests/test_keyword_scoring.py` 核对输入和预期结果。
 
 改动会不会让你的分类结果变化？会。改完之后跑：
 
 ```bash
 python main.py evaluate            # 看修好/仍错/被改坏三个计数
-python main.py scan --reclassify   # 确认无误后再重跑历史邮件
+python main.py scan --reclassify   # 对符合扫描条件的邮件应用新规则
 ```
 
 ## 规则回归测试
@@ -470,28 +448,28 @@ pytest tests/test_rules_regression.py -v
 
 这些是合成样本，**通过率不是准确率**，它只是一道闸门：
 以后改规则时如果把已经修好的缺陷改回去，这里会红。
-真实准确率仍然只能靠 `python main.py evaluate` 跑你自己的修正记录。更新规则后推荐运行评估命令对比实际修正效果。
+要查看规则改动对自己的邮件有何影响，可用 `python main.py evaluate` 对照同一批修正记录，并查看未修正样本的回归结果。
 
 标了 `known_gap` 的用例是已知还没修好的，会显示成 xfail，并写明卡在哪里。
 此前标注的两个已知缺陷 `colleague_mail_mentioning_a_brand` 与 `newsletter_with_tracking_links` 当前已通过；目前仅 `logistics_update` 仍保留为已知缺陷（xfail）。
 
 ### 钓鱼启发式规则特性
 
-- 外部链接按独立域名（host）去重计分，并设有外部链接总分上限封顶，避免含大量第三方追踪链接的电子报等邮件被误判为高风险。
+- 链接按主机名去重。普通外部链接的加分合计最多 16 分。IP 链接（每个不同主机 +22）与 Punycode 链接（每个不同主机 +20）另行计分。
 - 正文链接如果指向邮件中提及品牌的官方域名，不计入外部链接。
-- 品牌冒充判定：若品牌仅在正文或主题中被提及，必须同时伴随强风险信号（威胁措辞、付款威胁、IP 链接、Punycode 链接、可疑附件、Reply-To 域名不一致，或链接域名仿冒该品牌）才计入品牌冒充；若品牌直接出现在发件人显示名或发件邮箱地址中，则依旧直接判定。
+- 品牌冒充判定要求发件域名存在，且不属于配置的该品牌官方域名。满足这一前提时，发件人显示名或地址出现品牌名会加 18 分。如果品牌只出现在主题或正文，还需要强风险信号（如可疑附件或 Reply-To 域名不一致）或仿冒品牌的链接才加分。最终风险等级取决于总分。
 - 提示：部分合法发件域名的主机名包含品牌名但未在官方列表中时（例如 `googlegroups.com`、`amazonaws.com`），可能会被识别为发件域名与品牌不匹配；可在 `rules.yaml` 的 `brand_domains` 中将此类域名补充至对应品牌下。
 
 ## 规则学习说明
 
-这不是训练大模型，而是做可解释的弱学习：
+通过 `python main.py learn --days 7` 或 Web 面板的学习按钮运行。若要每周执行，请自行添加每周触发的任务。一次学习会：
 
 - 统计你最近 7 天的人工修正
 - 汇总经常被上调 / 下调的发件人、域名、关键词
 - 生成 sender/domain/keyword 的权重建议
 - 关键词建议生成具备确定性（deterministic），结果稳定可复现
-- 每次规则学习会自动替换之前待处理（pending）的建议，避免重复堆积
-- 可选写入 `rules.generated.yaml`
+- 有新建议时替换旧的待处理建议。没有修正样本或没有新建议时保留现状
+- 指定 `--apply` 或在 Web 面板选择应用时，将本次建议合入生成规则
 
 学习规则计分特性：
 
@@ -501,20 +479,13 @@ pytest tests/test_rules_regression.py -v
 
 - [`rules.yaml`](./rules.yaml)
 
-学习出来的新增规则在：
-
-- [`rules.generated.yaml`](./rules.generated.yaml)
+直接运行时，应用学习建议或在 Web 面板添加规则后，默认会在项目根目录写入 `rules.generated.yaml`。这是运行时文件，可能包含发件人和域名。
 
 ## Telegram 推送内容
 
-日报会按 `P1 / P2 / P3` 分组展示，并包含：
+P1 即时通知和日报都会发送发件人、主题、账户名和分类理由。自由文本理由可能包含邮件正文中的信息。日报单列求职邮件，其余按 `P1 / P2 / P3` 分组。日报还展示以下内容：
 
-- 发件人
-- 主题
-- 时间
-- 所属邮箱
-- 分类等级
-- 理由
+- 时间、分类等级和处理建议
 - 欺诈风险
 - 今日统计
 - 今日最值得关注摘要
@@ -530,20 +501,21 @@ pytest tests/test_rules_regression.py -v
 
 - [`scheduler.md`](./scheduler.md)
 
-推荐调度方式：
+Windows 注册脚本 `register_windows_tasks.ps1` 设置每天 08:00 的晨报和 19:00 的晚报。扫描任务从注册日零时开始，默认每 15 分钟重复，持续一天。要让它长期运行，请把该扫描任务的触发器改为“每天”，设置每 15 分钟重复、持续 1 天。任务使用 `%LOCALAPPDATA%\SharedProjects\local_ai_mail_digest` 下的 `.env` 和 `data`。
 
-- 每小时 `python main.py scan`
-- 每天固定时间 `python main.py digest --refresh`（晨报/晚报等定时任务均以配置的 `APP_TIMEZONE` 时区计算日期窗口）
+需要开机补跑时，另行把 `python main.py startup-catchup` 加入登录任务。它先扫描，再按配置时区尝试发送当天已经到点的晨报和晚报。也可以在自己的调度器中设置每小时执行 `python main.py scan`、每天定时执行 `python main.py digest --refresh`。
 
 ## Docker
 
-构建：
+先在项目根目录准备 `.env`（见上面的配置步骤）。`.dockerignore` 会将 `.env` 和运行时数据排除在构建上下文之外。要使用宿主机上的 Ollama，请将 `OLLAMA_BASE_URL` 设为容器能访问的服务地址。容器中的 `127.0.0.1` 指向容器自身。
+
+构建镜像：
 
 ```bash
 docker compose build
 ```
 
-启动 Web：
+启动 Web 面板后，通过宿主机的 `http://127.0.0.1:8765` 访问。两个服务共享 `data/` 和 `exports/`，生成规则保存在宿主机的 `data/rules.generated.yaml`。首次启动时无需预建此文件。若要沿用项目根目录中已有的生成规则，请先将其复制到 `data/`。
 
 ```bash
 docker compose up -d web
@@ -567,14 +539,14 @@ python tools/make_submission_zip.py
 python tools/make_submission_zip.py --dry-run
 ```
 
-- **自动文件过滤**：自动排除 `.git`、`.venv`、`data/`、`exports/`、`logs/`、真实 `.env` 凭证、SQLite 数据库文件（`*.db*`）等开发临时及私密内容，仅打包白名单内的源代码与必要文档。
-- **严格安全扫描**：打包前逐行扫描所有文件，检测是否存在 Telegram Bot Token、私钥证书、真实 API Key、配置文件未脱敏密码，以及本地开发者的个人绝对路径（用户主目录路径等）。
-- **零泄漏保证**：若检测到任何敏感数据或未替换占位符，打包流程将立即中止并返回退出码 1，确保分享与提交时的绝对隐私安全。
+- 按目录、文件名和扩展名筛选收录内容。`.env`、数据库、导出目录、项目根目录的 `rules.generated.yaml` 和演示生成规则都排除在外。
+- 工具检查收录文件中符合特定格式的 Telegram Bot Token、私钥头、部分 API 密钥与个人主目录路径。在指定的配置或 Markdown 文件中，也会检查敏感字段的值，允许空值、`changeme` 等已知占位值。
+- 命中阻断规则时返回退出码 1。普通邮箱地址不属于这些阻断规则。可用 `--dry-run` 查看待收录文件清单。
 
 ## 目录结构
 
 ```text
-local_ai_mail_digest/
+local-ai-mail-digest/
 ├── main.py
 ├── config.py
 ├── email_fetcher.py
@@ -600,7 +572,7 @@ local_ai_mail_digest/
 ├── run_scheduled_job.ps1
 ├── register_windows_tasks.ps1
 ├── rules.yaml
-├── rules.generated.yaml
+├── rules.generated.yaml  （添加规则或应用学习建议时生成）
 ├── scheduler.md
 ├── README.md
 ├── README.zh-CN.md
@@ -630,18 +602,23 @@ local_ai_mail_digest/
 
 ## 运行测试
 
+在项目根目录激活虚拟环境，运行 `python -m pip install -r requirements.txt` 后，以下两种方式都可执行同一套测试。
+
 ```bash
 pytest
+python -m pytest
 ```
+
+测试把默认 `.env` 的查找位置改为临时路径，结束后恢复环境变量。规则回归测试会读取项目根目录的 `rules.yaml` 及已存在的 `rules.generated.yaml`，可在新克隆的工作目录复现公开规则的结果。
 
 ## 注意事项
 
 - Gmail 通常需要应用专用密码
-- Outlook / QQ 邮箱也建议优先使用应用专用密码
+- QQ 邮箱或企业邮箱请按服务商提供的 IMAP 登录方式设置
 - 默认只抓取未读邮件，不做“最近 24 小时”限制；邮箱以只读模式访问，邮件在服务器端保持未读
 - 单个邮箱故障或单封邮件处理失败不中断整体扫描流程；IMAP 连接设有 60 秒超时
 - 如果 Ollama 没启动，系统仍会使用规则引擎继续工作
-- SQLite 数据库采用 WAL 模式，支持 Web 面板在后台扫描写入时并发读取。数据库同目录下会生成 `mail_digest.db-wal` 与 `mail_digest.db-shm` 文件；备份或拷贝数据库时，需先停止应用或确保同时复制这三个文件
+- SQLite 使用 WAL 模式，后台扫描写入时，Web 面板可以并发读取。锁等待上限为 5 秒。数据库保存正文预览和正文（`MAX_EMAIL_BODY_CHARS` 默认 4,000 字）。备份时停止 Web、扫描和调度任务，关闭数据库连接后复制数据库及仍存在的 WAL 等配套文件。运行中需要一致快照时，使用 SQLite 在线备份 API（Python 的 `sqlite3.Connection.backup`）。
 - 当前没有做附件 OCR，但数据结构已经预留附件信息
 - IMAP 密码存储：在 Web 面板中登记的邮箱密码明文保存在 SQLite 数据库中（设计前提为单人本地使用，依赖操作系统用户权限进行隔离保护）
 
@@ -652,3 +629,5 @@ pytest
 - 本地规则编辑器
 - OCR / PDF 附件摘要
 - 更细粒度的求职阶段标签
+
+本项目由个人在 AI 编程辅助下开发。
